@@ -17,11 +17,18 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 SOURCES = [
-    "https://raw.githubusercontent.com/Epodonios/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/barry-far/V2ray-Config/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
     "https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt",
-    "https://raw.githubusercontent.com/ebrasha/free-v2ray-public-list/main/V2Ray-Config-By-EbraSha.txt",
+    "https://raw.githubusercontent.com/Surfboardv2ray/TGParse/main/configtg.txt",
+    "https://raw.githubusercontent.com/MhdiTaheri/V2rayCollector/main/sub/mix",
+    "https://raw.githubusercontent.com/youfoundamin/V2rayCollector/main/mixed_iran.txt",
+    "https://raw.githubusercontent.com/Mosifree/-FREE2CONFIG/main/Reality",
+    "https://raw.githubusercontent.com/Kwinshadow/TelegramV2rayCollector/main/sublinks/mix.txt",
+    "https://raw.githubusercontent.com/mahdibland/ShadowsocksAggregator/master/Eternity.txt",
+    "https://raw.githubusercontent.com/hans-thomas/v2ray-subscription/master/servers.txt",
+    "https://raw.githubusercontent.com/roosterkid/openproxylist/main/V2RAY_RAW.txt",
+    "https://raw.githubusercontent.com/LalatinaHub/Mineral/master/result/nodes",
 ]
 PROTOCOLS = ("vless", "vmess", "trojan", "ss", "hysteria2", "hy2")
 PER_PROTOCOL = {"vless": 60, "vmess": 20, "trojan": 20, "ss": 20, "hysteria2": 10, "hy2": 10}
@@ -30,7 +37,6 @@ TIMEOUT = 3
 MAX_DELAY_MS = 4000  # configs slower than this (or not answering at all) are dropped
 XRAY_KNIFE = os.environ.get("XRAY_KNIFE") or shutil.which("xray-knife")
 RAW = "https://raw.githubusercontent.com/DrvpnTM/vpn/HEAD/"
-CLOUDFLARE_SOURCE = SOURCES[0]  # Epodonios
 CLOUDFLARE_COUNT = 50
 WARP_ENDPOINTS_URL = "https://raw.githubusercontent.com/ircfspace/endpoint/main/ip.json"
 WARP_DEFAULT = ["162.159.192.1:2408", "162.159.193.3:2408", "162.159.195.1:2408", "188.114.97.170:894"]
@@ -423,7 +429,7 @@ def main():
         with open(f"subs/{name}.txt", "w") as f:
             f.write("\n".join(links) + "\n")
 
-    cands = [l for l in fetch(CLOUDFLARE_SOURCE) if is_cloudflare(l)][:CANDIDATES]
+    cands = [l for l in all_links if is_cloudflare(l)][:CANDIDATES]
     cf_ok = real_test(cands)
     cf = [rename(l) for l in sorted(cf_ok, key=lambda l: cf_ok[l][0])][:CLOUDFLARE_COUNT]
     counts["cloudflare"] = len(cf)
