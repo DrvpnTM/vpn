@@ -11,6 +11,7 @@ import socket
 import subprocess
 import tempfile
 import ssl
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -133,29 +134,34 @@ def warp_links():
     return header, links
 
 
-def exit_country(proxy):
-    """Tunnel through an HTTP/SOCKS5 proxy to Cloudflare and return the exit country it reports."""
+def _tunnel(proxy, target, timeout=10):
+    """Open a TLS connection to `target`:443 through an HTTP/SOCKS4a/SOCKS5 proxy."""
     host, port, kind = proxy
+    s = socket.create_connection((host, port), timeout=8)
+    s.settimeout(timeout)
+    name = target.encode()
+    if kind == "http":
+        s.sendall(b"CONNECT " + name + b":443 HTTP/1.1\r\nHost: " + name + b":443\r\n\r\n")
+        if b" 200" not in s.recv(4096).split(b"\r\n")[0]:
+            raise OSError("CONNECT refused")
+    elif kind == "socks4":  # SOCKS4a: let the proxy resolve the name
+        s.sendall(b"\x04\x01" + (443).to_bytes(2, "big") + b"\x00\x00\x00\x01\x00" + name + b"\x00")
+        if s.recv(8)[1:2] != b"\x5a":
+            raise OSError("socks4 refused")
+    else:  # socks5, no auth
+        s.sendall(b"\x05\x01\x00")
+        if s.recv(2) != b"\x05\x00":
+            raise OSError("socks5 auth refused")
+        s.sendall(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + (443).to_bytes(2, "big"))
+        if s.recv(10)[1:2] != b"\x00":
+            raise OSError("socks5 connect refused")
+    return ssl.create_default_context().wrap_socket(s, server_hostname=target)
+
+
+def exit_country(proxy):
+    """Tunnel through the proxy to Cloudflare and return the exit country it reports."""
     try:
-        s = socket.create_connection((host, port), timeout=8)
-        s.settimeout(10)
-        if kind == "http":
-            s.sendall(b"CONNECT www.cloudflare.com:443 HTTP/1.1\r\nHost: www.cloudflare.com:443\r\n\r\n")
-            if b" 200" not in s.recv(4096).split(b"\r\n")[0]:
-                return None
-        elif kind == "socks4":  # SOCKS4a: let the proxy resolve the name
-            s.sendall(b"\x04\x01" + (443).to_bytes(2, "big") + b"\x00\x00\x00\x01\x00www.cloudflare.com\x00")
-            if s.recv(8)[1:2] != b"\x5a":
-                return None
-        else:  # socks5, no auth
-            s.sendall(b"\x05\x01\x00")
-            if s.recv(2) != b"\x05\x00":
-                return None
-            name = b"www.cloudflare.com"
-            s.sendall(b"\x05\x01\x00\x03" + bytes([len(name)]) + name + (443).to_bytes(2, "big"))
-            if s.recv(10)[1:2] != b"\x00":
-                return None
-        t = ssl.create_default_context().wrap_socket(s, server_hostname="www.cloudflare.com")
+        t = _tunnel(proxy, "www.cloudflare.com")
         t.sendall(b"GET /cdn-cgi/trace HTTP/1.1\r\nHost: www.cloudflare.com\r\nConnection: close\r\n\r\n")
         data = b""
         while chunk := t.recv(4096):
@@ -165,6 +171,36 @@ def exit_country(proxy):
         return trace.get("loc")
     except Exception:
         return None
+
+
+SPEED_BYTES = 2_000_000   # download size for the speed test
+MIN_MBPS = 1.0            # proxies slower than this are dropped
+
+
+def proxy_speed(proxy, budget=20):
+    """Download SPEED_BYTES from speed.cloudflare.com through the proxy; return Mbit/s (0 on failure).
+
+    The clock starts after the TLS tunnel is up, so it measures throughput, not handshake time.
+    If the download does not finish within `budget` seconds, the rate so far is returned.
+    """
+    try:
+        t = _tunnel(proxy, "speed.cloudflare.com", timeout=8)
+        t.sendall(b"GET /__down?bytes=" + str(SPEED_BYTES).encode() +
+                  b" HTTP/1.1\r\nHost: speed.cloudflare.com\r\nUser-Agent: Mozilla/5.0\r\nConnection: close\r\n\r\n")
+        start, got = time.monotonic(), 0
+        while time.monotonic() - start < budget:
+            try:
+                chunk = t.recv(65536)
+            except socket.timeout:
+                break
+            if not chunk:
+                break
+            got += len(chunk)
+        elapsed = max(time.monotonic() - start, 0.001)
+        t.close()
+        return got * 8 / elapsed / 1e6 if got > 100_000 else 0.0
+    except Exception:
+        return 0.0
 
 
 def socks5_udp_ok(proxy):
@@ -254,6 +290,14 @@ def egypt_links():
     best = {}
     for h, p, k in sorted(ok, key=lambda x: ("http", "socks5", "socks4").index(x[2])):
         best.setdefault((h, p), k)
+    # speed test: keep only proxies of at least MIN_MBPS, fastest first
+    items = [(h, p, k) for (h, p), k in best.items()]
+    with ThreadPoolExecutor(16) as pool:   # few at a time so tests don't share the runner's bandwidth
+        speeds = dict(zip(items, pool.map(proxy_speed, items)))
+    print("egypt speeds (Mbit/s):", sorted((round(v, 2) for v in speeds.values()), reverse=True))
+    fast = sorted((x for x in items if speeds[x] >= MIN_MBPS), key=lambda x: -speeds[x])
+    best = {(h, p): k for h, p, k in fast}
+    print(f"egypt: EG exit {len(items)}, >= {MIN_MBPS} Mbit/s {len(fast)}")
     tag = "drvpn.net"
     # "§hide§" keeps the WARP hop out of Hiddify's server list, so auto/lowest-ping
     # can only pick the Egyptian proxies; one shared WARP identity (p2) for all lines.
