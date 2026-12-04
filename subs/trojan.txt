@@ -1,6 +1,1 @@
-trojan://5DBEA857D0AAD6AF2D056DC38500E67E@12.217.32.106:443?sni=a7x2a06a22.boredgamings.xyz&type=tcp#drvpn.net
-trojan://5DBEA857D0AAD6AF2D056DC38500E67E@12.217.32.106:443?security=tls&sni=a7x2a06a22.boredgamings.xyz&alpn=h2#drvpn.net
-trojan://5DBEA857D0AAD6AF2D056DC38500E67E@12.217.32.106:443?alpn=h2&security=tls&sni=a7x2a06a22.boredgamings.xyz&type=tcp#drvpn.net
-trojan://5DBEA857D0AAD6AF2D056DC38500E67E@12.217.32.106:443?security=tls&insecure=0&headerType=none&type=tcp&allowInsecure=0&sni=a7x2a06a22.boredgamings.xyz#drvpn.net
-trojan://Z5lvhmLqSc@173.234.15.84:48994?sni=m.microsoft.com&allowInsecure=1&type=tcp&fp=chrome#drvpn.net
-trojan://ec1fa47d-4eac-4b3f-8cae-4a2982d43e2f@www.wto.org:8443?allowInsecure=1&sni=jiangjc.pages.dev&type=ws&host=jiangjc.pages.dev&path=/#drvpn.net
+
