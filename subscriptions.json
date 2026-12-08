@@ -1,8 +1,8 @@
 {
   "name": "drvpn.net free VPN subscription",
-  "updated": "2026-12-08T04:03:19Z",
+  "updated": "2026-12-08T16:19:10Z",
   "update_interval_minutes": 60,
-  "total": 122,
+  "total": 120,
   "subscriptions": {
     "all": "https://raw.githubusercontent.com/DrvpnTM/vpn/HEAD/sub.txt",
     "all_base64": "https://raw.githubusercontent.com/DrvpnTM/vpn/HEAD/sub_base64.txt",
@@ -19,16 +19,16 @@
     "iraq": "https://raw.githubusercontent.com/DrvpnTM/vpn/HEAD/subs/iraq.txt"
   },
   "counts": {
-    "vless": 54,
+    "vless": 58,
     "vmess": 20,
-    "trojan": 13,
+    "trojan": 7,
     "ss": 20,
     "hysteria2": 15,
-    "cloudflare": 34,
+    "cloudflare": 49,
     "warp": 18,
     "warp_egypt": 0,
-    "egypt": 5,
-    "egypt_direct": 5,
+    "egypt": 2,
+    "egypt_direct": 2,
     "iraq": 0
   }
 }
