@@ -1,2 +1,1 @@
-phttp://217.52.247.88:1981#drvpn.net
-phttp://41.196.16.232:1981#drvpn.net
+phttp://196.204.80.108:1981#drvpn.net
