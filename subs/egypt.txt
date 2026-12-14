@@ -1,4 +1,2 @@
-phttp://41.33.60.42:8081#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7
-phttp://41.33.89.100:1981#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7
-phttp://41.65.103.168:8080#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7
-phttp://41.33.203.115:1981#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7
+phttp://217.52.247.83:1981#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7
+phttp://41.196.16.233:1981#drvpn.net -> warp://p2@auto/?ifp=10-20&ifps=10-20&ifpd=1-2&ifpm=m4#drvpn.net%20%C2%A7hide%C2%A7

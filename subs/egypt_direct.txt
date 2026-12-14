@@ -1,4 +1,2 @@
-phttp://41.33.60.42:8081#drvpn.net
-phttp://41.33.89.100:1981#drvpn.net
-phttp://41.65.103.168:8080#drvpn.net
-phttp://41.33.203.115:1981#drvpn.net
+phttp://217.52.247.83:1981#drvpn.net
+phttp://41.196.16.233:1981#drvpn.net
