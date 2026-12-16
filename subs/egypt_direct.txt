@@ -1,1 +1,5 @@
+phttp://217.52.247.87:1976#drvpn.net
+phttp://41.33.60.42:8081#drvpn.net
 phttp://197.164.101.11:1976#drvpn.net
+phttp://197.164.101.11:1981#drvpn.net
+phttp://197.164.101.14:1976#drvpn.net
