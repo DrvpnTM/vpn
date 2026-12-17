@@ -1,2 +1,2 @@
-phttp://41.196.16.233:1976#drvpn.net
 phttp://217.52.247.87:1976#drvpn.net
+phttp://41.196.16.233:1981#drvpn.net
